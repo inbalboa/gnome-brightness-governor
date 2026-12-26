@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Screen Brightness Governor\n"
 "Report-Msgid-Bugs-To: https://github.com/inbalboa/gnome-brightness-governor/"
 "issues\n"
-"POT-Creation-Date: 2026-05-01 11:26+0300\n"
+"POT-Creation-Date: 2026-12-26 14:12+0200\n"
 "PO-Revision-Date: 2025-06-25 23:00+0000\n"
 "Last-Translator: Serhiy Shliapuhin <shlyapugin@gmail.com>\n"
 "Language-Team: Ukrainian\n"
@@ -14,23 +14,31 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
-#: prefs.js:39
+#: prefs.js:40
 msgid "Screen Brightness"
 msgstr "Яскравість екрану"
 
-#: prefs.js:41
+#: prefs.js:42
 msgid "On AC"
 msgstr "Від мережі"
 
-#: prefs.js:42
+#: prefs.js:43
 msgid "On Battery"
 msgstr "Від батареї"
 
-#: prefs.js:60
+#: prefs.js:44
+msgid "Switch Delay"
+msgstr "Затримка перемикання"
+
+#: prefs.js:45
+msgid "Seconds to wait for the power state to settle, 0 switches immediately"
+msgstr "Скільки секунд чекати, доки стан живлення стабілізується; 0 — перемикати миттєво"
+
+#: prefs.js:63
 msgid "This project is licensed under the GPL-3.0 License."
 msgstr "Цей проєкт ліцензований під GPL-3.0"
 
-#: prefs.js:61
+#: prefs.js:64
 #, javascript-format
 msgid "See the %sLicense%s for details."
 msgstr "Дивись текст %sліцензії%s для подробиць."

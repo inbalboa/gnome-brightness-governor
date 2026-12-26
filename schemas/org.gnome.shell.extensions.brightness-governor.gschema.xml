@@ -13,5 +13,11 @@
             <summary>Screen brightness on battery</summary>
             <description>Target screen brightness, in percent (0-100), applied when the device is running on battery.</description>
         </key>
+        <key name="power-settle-delay" type="i">
+            <range min="0" max="60"/>
+            <default>5</default>
+            <summary>Switch delay</summary>
+            <description>Seconds the power state must stay unchanged before the brightness is switched. Some firmware flips the battery status every second or so after plugging or unplugging. 0 switches immediately.</description>
+        </key>
     </schema>
 </schemalist>

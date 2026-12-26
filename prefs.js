@@ -12,11 +12,11 @@ export default class ScreenBrightnessGovernorPreferences extends ExtensionPrefer
     }
 }
 
-function buildBrightnessRow(settings, key, title) {
+function buildSpinRow(settings, key, title, upper = 100, subtitle = '') {
     const spinBox = new Gtk.SpinButton({
         adjustment: new Gtk.Adjustment({
             lower: 0,
-            upper: 100,
+            upper,
             step_increment: 1,
         }),
         valign: Gtk.Align.CENTER,
@@ -26,6 +26,7 @@ function buildBrightnessRow(settings, key, title) {
     const row = new Adw.ActionRow({
         activatable_widget: spinBox,
         title,
+        subtitle,
     });
     row.add_suffix(spinBox);
     return row;
@@ -38,8 +39,10 @@ export const SettingsPage = GObject.registerClass(class ScreenBrightnessGovernor
         const screenBrightnessGroup = new Adw.PreferencesGroup({
             title: _('Screen Brightness'),
         });
-        screenBrightnessGroup.add(buildBrightnessRow(settings, 'brightness-ac', _('On AC')));
-        screenBrightnessGroup.add(buildBrightnessRow(settings, 'brightness-battery', _('On Battery')));
+        screenBrightnessGroup.add(buildSpinRow(settings, 'brightness-ac', _('On AC')));
+        screenBrightnessGroup.add(buildSpinRow(settings, 'brightness-battery', _('On Battery')));
+        screenBrightnessGroup.add(buildSpinRow(settings, 'power-settle-delay', _('Switch Delay'), 60,
+            _('Seconds to wait for the power state to settle, 0 switches immediately')));
         this.add(screenBrightnessGroup);
 
         // -----------------------------------------------------------------------

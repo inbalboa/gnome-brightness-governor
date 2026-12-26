@@ -1,4 +1,5 @@
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -18,6 +19,8 @@ export default class ScreenBrightnessGovernorExtension extends Extension {
         this._brightnessBatteryId = null;
         this._brightnessManagerChangedId = null;
         this._powerManagerProxy = null;
+        this._powerSettleId = null;
+        this._appliedOnBattery = null;
 
         this._settings = this.getSettings();
         this._brightnessAcId = this._settings.connect('changed::brightness-ac', () => {
@@ -51,8 +54,22 @@ export default class ScreenBrightnessGovernorExtension extends Extension {
                 if (proxy !== this._powerManagerProxy)
                     return;
                 proxy.connectObject('g-properties-changed', (_proxy, properties) => {
-                    if (properties.lookup_value('OnBattery', null) !== null)
-                        this._updateScreenBrightness();
+                    if (properties.lookup_value('OnBattery', null) === null)
+                        return;
+                    const onSettled = () => {
+                        this._powerSettleId = null;
+                        // a flap that ended where it started must not reset a manually adjusted brightness
+                        if (this._powerManagerProxy?.OnBattery !== this._appliedOnBattery)
+                            this._updateScreenBrightness();
+                        return GLib.SOURCE_REMOVE;
+                    };
+                    if (this._powerSettleId)
+                        GLib.source_remove(this._powerSettleId);
+                    const delay = this._settings.get_int('power-settle-delay');
+                    if (delay > 0)
+                        this._powerSettleId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, delay, onSettled);
+                    else
+                        onSettled();
                 }, this);
                 this._updateScreenBrightness();
             }
@@ -65,6 +82,11 @@ export default class ScreenBrightnessGovernorExtension extends Extension {
         if (this._powerManagerProxy) {
             this._powerManagerProxy.disconnectObject(this);
             this._powerManagerProxy = null;
+        }
+
+        if (this._powerSettleId) {
+            GLib.source_remove(this._powerSettleId);
+            this._powerSettleId = null;
         }
 
         if (this._brightnessManagerChangedId && Main.brightnessManager) {
@@ -87,7 +109,8 @@ export default class ScreenBrightnessGovernorExtension extends Extension {
         if (!Main.brightnessManager?.globalScale || this._powerManagerProxy?.OnBattery == null)
             return;
 
-        const key = this._powerManagerProxy.OnBattery ? 'brightness-battery' : 'brightness-ac';
+        this._appliedOnBattery = this._powerManagerProxy.OnBattery;
+        const key = this._appliedOnBattery ? 'brightness-battery' : 'brightness-ac';
         Main.brightnessManager.globalScale.value = this._settings.get_int(key) / 100;
     }
 }
